@@ -1,0 +1,170 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidPlayerSave(data, userId) {
+      return data.keys().hasAll([
+        'uid',
+        'displayName',
+        'money',
+        'bestScore',
+        'carTier',
+        'apartmentTier',
+        'jobsCompleted',
+        'dayCount',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid',
+        'displayName',
+        'money',
+        'bestScore',
+        'carTier',
+        'apartmentTier',
+        'jobsCompleted',
+        'dayCount',
+        'updatedAt'
+      ])
+      && data.uid is string
+      && data.uid == request.auth.uid
+      && data.uid == userId
+      && data.uid.size() > 0
+      && data.uid.size() <= 128
+      && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+      && data.displayName is string
+      && data.displayName.size() >= 1
+      && data.displayName.size() <= 40
+      && data.money is number
+      && data.money >= 0
+      && data.money <= 10000000
+      && data.bestScore is number
+      && data.bestScore >= 0
+      && data.bestScore <= 100000000
+      && data.carTier is int
+      && data.carTier >= 0
+      && data.carTier <= 2
+      && data.apartmentTier is int
+      && data.apartmentTier >= 0
+      && data.apartmentTier <= 2
+      && data.jobsCompleted is int
+      && data.jobsCompleted >= 0
+      && data.jobsCompleted <= 1000000
+      && data.dayCount is int
+      && data.dayCount >= 1
+      && data.dayCount <= 1000000
+      && data.updatedAt == request.time;
+    }
+
+    function isValidLeaderboardEntry(data, userId) {
+      return data.keys().hasAll([
+        'uid',
+        'displayName',
+        'bestScore',
+        'jobsCompleted',
+        'apartmentTier',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid',
+        'displayName',
+        'bestScore',
+        'jobsCompleted',
+        'apartmentTier',
+        'updatedAt'
+      ])
+      && data.uid is string
+      && data.uid == request.auth.uid
+      && data.uid == userId
+      && data.uid.size() > 0
+      && data.uid.size() <= 128
+      && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+      && data.displayName is string
+      && data.displayName.size() >= 1
+      && data.displayName.size() <= 40
+      && data.bestScore is number
+      && data.bestScore >= 0
+      && data.bestScore <= 100000000
+      && data.jobsCompleted is int
+      && data.jobsCompleted >= 0
+      && data.jobsCompleted <= 1000000
+      && data.apartmentTier is int
+      && data.apartmentTier >= 0
+      && data.apartmentTier <= 2
+      && data.updatedAt == request.time;
+    }
+
+    match /saves/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isVerifiedUser()
+        && isOwner(userId)
+        && isValidPlayerSave(incoming(), userId);
+      allow update: if isValidId(userId)
+        && isVerifiedUser()
+        && isOwner(userId)
+        && isValidPlayerSave(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'money',
+          'bestScore',
+          'carTier',
+          'apartmentTier',
+          'jobsCompleted',
+          'dayCount',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && isVerifiedUser() && isOwner(userId);
+    }
+
+    match /leaderboard/{userId} {
+      allow get: if isValidId(userId);
+      allow list: if resource.data.bestScore >= 0;
+      allow create: if isValidId(userId)
+        && isVerifiedUser()
+        && isOwner(userId)
+        && isValidLeaderboardEntry(incoming(), userId);
+      allow update: if isValidId(userId)
+        && isVerifiedUser()
+        && isOwner(userId)
+        && isValidLeaderboardEntry(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'bestScore',
+          'jobsCompleted',
+          'apartmentTier',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && isVerifiedUser() && isOwner(userId);
+    }
+  }
+}

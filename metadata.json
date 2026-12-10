@@ -1,0 +1,6 @@
+{
+  "name": "Hustle City",
+  "description": "A vibrant 2D top-down cartoon open-world life simulator with driving, job missions, upgrades, day/night cycle, and police chases.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,121 @@
+{
+  "entities": {
+    "PlayerSave": {
+      "title": "PlayerSave",
+      "description": "Cloud-synced progress for a Hustle City player.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the save owner.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Player display name.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "money": {
+          "type": "number",
+          "description": "Current in-game cash balance."
+        },
+        "bestScore": {
+          "type": "number",
+          "description": "Highest achieved net worth score."
+        },
+        "carTier": {
+          "type": "number",
+          "description": "Purchased car upgrade tier (0 to 2)."
+        },
+        "apartmentTier": {
+          "type": "number",
+          "description": "Purchased apartment upgrade tier (0 to 2)."
+        },
+        "jobsCompleted": {
+          "type": "number",
+          "description": "Total completed delivery, taxi, and package missions."
+        },
+        "dayCount": {
+          "type": "number",
+          "description": "Current in-game day number."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last save."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "money",
+        "bestScore",
+        "carTier",
+        "apartmentTier",
+        "jobsCompleted",
+        "dayCount",
+        "updatedAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public top-score entry without PII.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the player.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Public player nickname.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "bestScore": {
+          "type": "number",
+          "description": "Highest achieved net worth score."
+        },
+        "jobsCompleted": {
+          "type": "number",
+          "description": "Total completed missions."
+        },
+        "apartmentTier": {
+          "type": "number",
+          "description": "Highest apartment tier owned."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the leaderboard update."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "bestScore",
+        "jobsCompleted",
+        "apartmentTier",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/saves/{userId}": {
+      "schema": {
+        "$ref": "#/entities/PlayerSave"
+      },
+      "description": "Owner-only cloud save document for Hustle City."
+    },
+    "/leaderboard/{userId}": {
+      "schema": {
+        "$ref": "#/entities/LeaderboardEntry"
+      },
+      "description": "Public Hustle City leaderboard entries keyed by player UID."
+    }
+  }
+}
